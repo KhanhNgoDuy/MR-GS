@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="MR-GS reconstructs relightable 3D outdoor scenes from in-the-wild photo collections with Phong-based Gaussians and a Multi-Light illumination model.">
+  <meta name="keywords" content="MR-GS, Gaussian Splatting, Relighting, Inverse Rendering, Phong, In-the-Wild">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MR-GS: Multi-Light Relightable Gaussian Splatting with Phong Reflectance from In-the-Wild Images</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title"><span class="mrgs">MR-GS</span>: Multi-Light Relightable Gaussian Splatting with Phong Reflectance from In-the-Wild Images</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Duy-Khanh Ngo<sup>1</sup>,</span>
+            <span class="author-block">Huu-Phu Do<sup>1</sup>,</span>
+            <span class="author-block">Ching-Chun Huang<sup>1,*</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Department of Computer Science, National Yang Ming Chiao Tung University, Taiwan</span>
+          </div>
+          <div class="is-size-6 publication-authors">
+            <span class="author-block"><sup>*</sup>Corresponding author</span>
+          </div>
+          <div class="is-size-5 publication-venue-line">ICIP 2026</div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- Replace href="#" with the real links and remove "is-disabled" when they are available. -->
+              <!-- Paper Link. -->
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark is-disabled" title="Coming soon">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark is-disabled" title="Coming soon">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <!-- Code Link. -->
+              <span class="link-block">
+                <a href="https://github.com/KhanhNgoDuy/MR-GS" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <img src="./static/images/teaser.jpg" class="teaser-image"
+           alt="Overview of MR-GS: in-the-wild images are reconstructed into a relightable 3D scene that can be relit and edited.">
+      <h2 class="subtitle has-text-centered">
+        <span class="mrgs">MR-GS</span> turns in-the-wild photo collections into relightable 3D scenes
+        with Phong reflectance and multiple light sources.
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<section class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <h2 class="title is-4 has-text-centered">Illumination editing</h2>
+      <div class="columns is-centered">
+        <div class="column">
+          <video poster="./static/videos/relight_lwp.jpg" autoplay controls muted loop playsinline class="demo-video">
+            <source src="./static/videos/relight_lwp.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered">Landwehrplatz</p>
+        </div>
+        <div class="column">
+          <video poster="./static/videos/relight_st.jpg" autoplay controls muted loop playsinline class="demo-video">
+            <source src="./static/videos/relight_st.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered">Staatstheater</p>
+        </div>
+        <div class="column">
+          <video poster="./static/videos/relight_lk2.jpg" autoplay controls muted loop playsinline class="demo-video">
+            <source src="./static/videos/relight_lk2.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered">Ludwigskirche</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Reconstructing relightable 3D scenes from in-the-wild photo collections is highly ill-posed due to
+            uncontrolled illumination and inconsistent capture conditions. Existing inverse rendering-based frameworks
+            capture complex illumination with environment maps, which remains fundamentally under-determined and
+            unstable for in-the-wild setting.
+          </p>
+          <p>
+            To this end, we introduce Multi-Light Relightable Gaussian Splatting (MR-GS) &ndash; a physically grounded
+            relighting framework from in-the-wild images &ndash; that approximates illumination with multiple light
+            sources and represents scene attributes with the simple yet effective Phong Reflectance model. Additional
+            physics-aware regularizations are introduced to ensure correct and realistic material-lighting
+            decomposition.
+          </p>
+          <p>
+            Experiments on the NeRF-OSR benchmark demonstrate that MR-GS outperforms state-of-the-art methods in both
+            quantitative and qualitative evaluations, while achieving a significantly higher rendering speed.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+
+    <!-- Method. -->
+    <h2 class="title is-3 has-text-centered">Method</h2>
+    <div class="columns is-vcentered method-columns">
+      <div class="column is-6">
+        <img src="./static/images/pipeline.jpg" class="figure-image method-image" alt="Training pipeline of MR-GS.">
+      </div>
+      <div class="column is-6">
+        <div class="content has-text-justified">
+          <h4 class="title is-5 method-heading">Phong Gaussians</h4>
+          <p>
+            Each 2D Gaussian stores ambient, diffuse and specular coefficients and a surface normal, and its color is
+            computed analytically with the Blinn-Phong reflection model.
+          </p>
+          <h4 class="title is-5 method-heading">Multi-Light illumination</h4>
+          <p>
+            Instead of an environment map, the lighting of each photo is represented by an ambient term and <i>N</i>
+            directional lights. A Lighting Estimation Module predicts their directions, colors and intensities from the
+            image itself, so no per-image optimization is needed.
+          </p>
+          <h4 class="title is-5 method-heading">Physics-aware regularizations</h4>
+          <p>
+            A diffuse light regularization, a directional consistency loss and a monocular normal prior guide the
+            decomposition of material and lighting.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Method. -->
+
+    <!-- Results. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Results on NeRF-OSR</h2>
+        <img src="./static/images/comparison.jpg" class="figure-image" alt="Qualitative comparison with LumiGauss and NeuSky." loading="lazy">
+        <div class="content has-text-justified">
+          <p>
+            Test views relit with the illumination of the test image. LumiGauss shows color shifts caused by its
+            low-order environment map and NeuSky is blurry, while MR-GS matches the ground truth in both the color
+            tone and the shading.
+          </p>
+        </div>
+        <div class="table-container">
+          <table class="table is-narrow is-hoverable results-table">
+            <thead>
+              <tr><th rowspan="2">Method</th><th colspan="2">Lwp</th><th colspan="2">Lk2</th><th colspan="2">St</th></tr>
+              <tr><th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>PSNR&uarr;</th><th>SSIM&uarr;</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>SOL-NeRF</td><td>17.58</td><td>0.618</td><td>21.23</td><td class="best">0.749</td><td class="best">18.18</td><td>0.680</td></tr>
+              <tr><td>NeRF-OSR</td><td>16.65</td><td>0.501</td><td>18.72</td><td>0.468</td><td>15.43</td><td>0.517</td></tr>
+              <tr><td>SR-TensoRF</td><td>17.30</td><td>0.542</td><td>15.43</td><td>0.632</td><td>16.74</td><td>0.653</td></tr>
+              <tr><td>LumiGauss</td><td>18.01</td><td>0.778</td><td>19.59</td><td>0.700</td><td>17.02</td><td>0.729</td></tr>
+              <tr><td>NeuSky</td><td>18.31</td><td>&ndash;</td><td class="best">22.50</td><td>&ndash;</td><td>16.66</td><td>&ndash;</td></tr>
+              <tr class="ours"><td>MR-GS (ours)</td><td class="best">19.81</td><td class="best">0.807</td><td>22.28</td><td>0.742</td><td>17.96</td><td class="best">0.754</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Full-resolution setting. MR-GS trains in about 30 minutes and renders at 130 FPS, 2.45&times; faster than LumiGauss.</p>
+      </div>
+    </div>
+    <!--/ Results. -->
+
+    <!-- Decomposition. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Intrinsic Decomposition</h2>
+        <img src="./static/images/decomposition.jpg" class="figure-image" alt="Intrinsic decomposition into ambient, diffuse and specular components." loading="lazy">
+        <div class="content has-text-justified">
+          <p>
+            The reconstruction (top) separates into physically meaningful Phong components (bottom): a low-frequency
+            ambient term, directional diffuse shading and view-dependent specular highlights.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Decomposition. -->
+
+    <!-- Material editing. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Material Editing</h2>
+        <video poster="./static/videos/material_lk2.jpg" autoplay controls muted loop playsinline class="demo-video material-video">
+          <source src="./static/videos/material_lk2.mp4" type="video/mp4">
+        </video>
+        <div class="content has-text-justified">
+          <p>
+            Because the Phong coefficients are explicit, materials can be edited directly. Here, the specular
+            coefficient of the scene is increased.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Material editing. -->
+
+    <!-- Cross-scene transfer. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Cross-Scene Lighting Transfer</h2>
+        <img src="./static/images/transfer.jpg" class="figure-image" alt="Relighting a scene with the lighting estimated from a photo of a different scene." loading="lazy">
+        <div class="content has-text-justified">
+          <p>
+            The Lighting Estimation Module estimates the illumination from any reference photo, so a scene (left:
+            camera pose) can be relit with the lighting of a photo of a different scene (middle), including its color
+            tone and sun direction (right).
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Cross-scene transfer. -->
+
+    <!-- Sun direction. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Do the Estimated Lights Follow the Sun?</h2>
+        <div class="content has-text-justified">
+          <p>
+            On a synthetic outdoor scene with a known sun and a physically based sky, we compare the predicted light
+            directions with the true sun. With 10 lights, a few strong lights cluster on the sun, while the weak ones
+            spread over the sphere as fill light for the sky and the ground. A single light cannot separate them, and
+            too many lights spread the energy away from the sun.
+          </p>
+        </div>
+        <img src="./static/images/sun_direction.jpg" class="figure-image" alt="Predicted light directions versus the true sun for different numbers of lights." loading="lazy">
+        <div class="content has-text-justified">
+          <p class="caption">
+            Each dot is one predicted light of one image (size = intensity), placed by its azimuth and elevation; the
+            star is the true sun. Columns: weather and sun elevation; rows: number of lights <i>N</i>.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Sun direction. -->
+
+    <!-- t-SNE. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">What Does the Lighting Estimation Module Learn?</h2>
+        <img src="./static/images/tsne.jpg" class="figure-image tsne-image" alt="t-SNE of the light encoder features for the training scene and three novel scenes." loading="lazy">
+        <div class="content has-text-justified">
+          <p>
+            t-SNE of the features of the Lighting Estimation Module, trained on Lk2 and applied to three unseen scenes.
+            Images cluster by lighting condition (e.g. day and night) rather than by viewpoint or scene, showing that
+            the module captures the illumination rather than the geometry.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ t-SNE. -->
+
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@inproceedings{ngo2026mrgs,
+  author    = {Ngo, Duy-Khanh and Do, Huu-Phu and Huang, Ching-Chun},
+  title     = {Multi-Light Relightable Gaussian Splatting with Phong Reflectance from In-the-Wild Images},
+  booktitle = {IEEE International Conference on Image Processing (ICIP)},
+  year      = {2026},
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license"
+                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            The website template is borrowed from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

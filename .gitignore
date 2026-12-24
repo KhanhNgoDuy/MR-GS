@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Training/rendering outputs
+output*/
+debug/
+*.mp4
+*.avi
+!docs/**/*.mp4
+
+# Data / weights (fetch separately, see README)
+pretrained_weights/*
+!pretrained_weights/.gitkeep
+*.pt
+*.pth
+features_avgpool.pt
+
+# Editor/OS
+.vscode/
+.DS_Store
+
+# Submodules are cloned locally per README, not vendored
+submodules/
+
+# Example photos kept locally, not distributed
+inference_images/
